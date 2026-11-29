@@ -1,0 +1,60 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/wisp
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: wisp-cli-v1.0.0-pre.3-${{ runner.os }}
+
+      - name: Install wisp
+        run: command -v wisp || cargo install --git https://wisp.ar0.eu/ --tag v1.0.0-pre.3 wisp-web
+
+      - name: Scaffold project
+        run: |
+          wisp new site -t minimal --no-git -y
+          cp -r src/. site/src/
+
+      - name: Build static site
+        working-directory: site
+        env:
+          WISP_BASE: /${{ github.event.repository.name }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: wisp build --static --out dist
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
