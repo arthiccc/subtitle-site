@@ -44,6 +44,8 @@ static STEPS: [(&str, &str); 4] = [
 <title>subtitle toolkit · arthiccc</title>
 <meta name="description" content="Whisper-based tools for making, checking and translating SRT subtitles on budget hardware.">
 
+<div class="page"><div class="col">
+
 <header>
   <h1 aria-label="subtitle toolkit"><strong id="scramble">subtitle toolkit</strong></h1>
   <p>subtitles from raw audio, on a free gpu.</p>
@@ -85,6 +87,8 @@ static STEPS: [(&str, &str); 4] = [
   <p class="dim">← <a href="https://arthiccc.github.io/">arthiccc</a></p>
   <p class="dim"><small>built with wisp (rust) · deployed by github actions</small></p>
 </footer>
+
+</div></div>
 
 <script lang="ts">
   // same text-scramble as the blog header
@@ -130,25 +134,27 @@ static STEPS: [(&str, &str); 4] = [
     font-style: normal;
     font-display: swap;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Geist Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 2rem;
-    line-height: 1.6;
+  /* cover the starter template's dark theme with the blog look */
+  .page {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow-y: auto;
     background: #fff;
     color: #000;
+    text-align: left;
+    font-family: 'Geist Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    line-height: 1.6;
   }
+  .col { max-width: 640px; margin: 0 auto; padding: 2rem; }
+  p { margin: 0; color: #000; }
   a { color: #000; text-decoration: underline; }
   a:hover { background: #000; color: #fff; text-decoration: none; }
-  h1 { font-size: 1.25rem; font-weight: 400; }
+  h1 { margin: 0; font-size: 1.25rem; font-weight: 400; line-height: 1.6; letter-spacing: normal; text-align: left; }
   h2 { font-size: 1rem; font-weight: 400; margin-top: 2rem; margin-bottom: 0.5rem; }
   .dim { color: #666; }
-  #scramble .trail { color: #666; }
   .links { margin-top: 1rem; }
   .links a { text-decoration: none; margin-right: 1.5rem; }
-  ul { list-style: none; }
+  ul { list-style: none; margin: 0; padding: 0; }
   section { margin-bottom: 2rem; }
-  .projects li + li { margin-top: 1rem; }
 </style>
