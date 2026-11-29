@@ -21,14 +21,14 @@ static PROJECTS: [Project; 4] = [
     },
     Project {
         name: "srtplayer",
-        tagline: "local audio player with waveform + srt sync. for checking and fixing timings.",
-        stack: "web · srt",
-        link: "https://github.com/arthiccc/srtplayer",
+        tagline: "audio + waveform + srt sync in the browser. click a line to jump. single html file, fully offline, no uploads.",
+        stack: "html · wavesurfer.js · live",
+        link: "https://arthiccc.github.io/srtplayer/",
     },
     Project {
         name: "quick-translate",
-        tagline: "translates finished subtitle files. timestamps stay put.",
-        stack: "python · srt",
+        tagline: "chrome extension for on-device translation. offline, nothing leaves your device.",
+        stack: "chrome extension · gemini nano",
         link: "https://github.com/arthiccc/quick-translate",
     },
 ];
@@ -37,7 +37,7 @@ static STEPS: [(&str, &str); 4] = [
     ("audio in", "any length, anything ffmpeg reads"),
     ("transcribe", "faster-whisper on a free colab gpu"),
     ("check", "srtplayer, waveform + live sync"),
-    ("translate", "quick-translate, timestamps untouched"),
+    ("translate", "quick-translate, on-device gemini nano"),
 ];
 ---
 
