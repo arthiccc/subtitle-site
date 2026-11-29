@@ -4,106 +4,151 @@ struct Project {
     tagline: &'static str,
     stack: &'static str,
     link: &'static str,
-    link_label: &'static str,
 }
 
 static PROJECTS: [Project; 4] = [
     Project {
         name: "asr-subtitle",
-        tagline: "Speech-to-text web app. Upload audio, get subtitles back. I built the UI, API, tests and deployment.",
-        stack: "python · gradio · rest api",
+        tagline: "speech-to-text web app. upload audio, get subtitles back. ui, api, tests, deploy: all mine.",
+        stack: "python · gradio · rest api · live",
         link: "https://arthiccc-asr-subtitle.hf.space",
-        link_label: "try it live",
     },
     Project {
         name: "gcolab-whisper",
-        tagline: "Batch transcription with faster-whisper on a free Colab GPU, so long audio gets done on a low-spec PC. I use it every day.",
+        tagline: "batch transcription with faster-whisper on a free colab gpu. long audio, low-spec pc. in daily use.",
         stack: "python · faster-whisper · colab",
         link: "https://github.com/arthiccc/gcolab-whisper",
-        link_label: "github",
     },
     Project {
         name: "srtplayer",
-        tagline: "Local audio player with a waveform view and SRT subtitles synced to playback, for checking and fixing timings.",
+        tagline: "local audio player with waveform + srt sync. for checking and fixing timings.",
         stack: "web · srt",
         link: "https://github.com/arthiccc/srtplayer",
-        link_label: "github",
     },
     Project {
         name: "quick-translate",
-        tagline: "Translates finished subtitle files and keeps every timestamp in place.",
+        tagline: "translates finished subtitle files. timestamps stay put.",
         stack: "python · srt",
         link: "https://github.com/arthiccc/quick-translate",
-        link_label: "github",
     },
 ];
 
 static STEPS: [(&str, &str); 4] = [
-    ("1 · audio in", "any length, any format ffmpeg can read"),
-    ("2 · transcribe", "faster-whisper on a free Colab GPU"),
-    ("3 · check", "srtplayer: waveform + live subtitle sync"),
-    ("4 · translate", "quick-translate, timestamps untouched"),
+    ("audio in", "any length, anything ffmpeg reads"),
+    ("transcribe", "faster-whisper on a free colab gpu"),
+    ("check", "srtplayer, waveform + live sync"),
+    ("translate", "quick-translate, timestamps untouched"),
 ];
 ---
 
-<title>Subtitle toolkit · Muhammad Antar Basil</title>
+<title>subtitle toolkit · arthiccc</title>
 <meta name="description" content="Whisper-based tools for making, checking and translating SRT subtitles on budget hardware.">
 
-<header class="hero">
-  <p class="eyebrow">open-source · built in bekasi</p>
-  <h1>Subtitles from raw audio, on a free GPU.</h1>
-  <p class="lead">
-    A set of small tools I built to transcribe, check and translate subtitles
-    without paid APIs or a strong PC.
+<header>
+  <h1 aria-label="subtitle toolkit"><strong id="scramble">subtitle toolkit</strong></h1>
+  <p>subtitles from raw audio, on a free gpu.</p>
+  <p class="links">
+    <a href="https://arthiccc-asr-subtitle.hf.space"><strong>demo</strong></a>
+    <a href="https://github.com/arthiccc"><strong>github</strong></a>
+    <a href="https://arthiccc.github.io/"><strong>blog</strong></a>
   </p>
-  <a class="cta" href="https://arthiccc-asr-subtitle.hf.space">Try the live demo →</a>
 </header>
 
 <section>
-  <h2>The pipeline</h2>
-  <ol class="steps">
+  <h2>[pipeline]</h2>
+  <ul>
     {#each STEPS.iter() as step}
-      <li><strong>${step.0}</strong><span>${step.1}</span></li>
+      <li>→ ${step.0} <span class="dim">· ${step.1}</span></li>
     {/each}
-  </ol>
+  </ul>
 </section>
 
 <section>
-  <h2>Projects</h2>
-  <div class="grid">
+  <h2>[projects]</h2>
+  <ul class="projects">
     {#each PROJECTS.iter() as p}
-      <ProjectCard
-        name=${p.name}
-        tagline=${p.tagline}
-        stack=${p.stack}
-        link=${p.link}
-        link_label=${p.link_label} />
+      <ProjectCard name=${p.name} tagline=${p.tagline} stack=${p.stack} link=${p.link} />
     {/each}
-  </div>
+  </ul>
+</section>
+
+<section>
+  <h2>[read more]</h2>
+  <ul>
+    <li>→ <a href="https://arthiccc.github.io/free-colab-subtitles-faster-whisper.html">fixing whisper on colab t4</a></li>
+    <li>→ <a href="https://arthiccc.github.io/gcolab-whisper.html">gcolab-whisper</a></li>
+    <li>→ <a href="https://arthiccc.github.io/srtplayer.html">srtplayer: client-side sync</a></li>
+  </ul>
 </section>
 
 <footer>
-  <p>
-    Muhammad Antar Basil · backend / data engineer (automation) ·
-    <a href="https://github.com/arthiccc">github.com/arthiccc</a> ·
-    <a href="mailto:muhammadantar@gmail.com">muhammadantar@gmail.com</a>
-  </p>
+  <p class="dim">← <a href="https://arthiccc.github.io/">arthiccc</a></p>
+  <p class="dim"><small>built with wisp (rust) · deployed by github actions</small></p>
 </footer>
 
+<script lang="ts">
+  // same text-scramble as the blog header
+  const el = document.getElementById('scramble');
+  if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const text: string = el.textContent ?? '';
+    const MIN = 65, MAX = 125, TICK = 33;
+    let timer: number | undefined;
+    let revealed = 0, ticks = 0;
+    const rnd = (): string => String.fromCharCode(MIN + Math.floor(Math.random() * (MAX - MIN + 1)));
+    const frame = (): void => {
+      ticks++;
+      if (ticks % 2 === 0 && revealed < text.length) revealed++;
+      if (revealed >= text.length) {
+        el.textContent = text;
+        window.clearInterval(timer);
+        timer = undefined;
+        return;
+      }
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        if (i < revealed) out += text[i];
+        else if (i === revealed) out += '<span class="trail">_</span>';
+        else out += rnd();
+      }
+      el.innerHTML = out;
+    };
+    const play = (): void => {
+      if (timer !== undefined) return;
+      revealed = 0; ticks = 0; frame();
+      timer = window.setInterval(frame, TICK);
+    };
+    play();
+    el.parentElement?.addEventListener('mouseenter', play);
+  }
+</script>
+
 <style>
-  :root { --accent: #7c5cff; --ink: #16161d; --muted: #5d5d6b; --line: #e6e4ef; }
-  body { margin: 0 auto; max-width: 960px; padding: 3rem 1.25rem; font-family: system-ui, sans-serif; color: var(--ink); line-height: 1.55; }
-  .hero { padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
-  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--accent); font-weight: 600; }
-  h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: .4rem 0 1rem; }
-  .lead { font-size: 1.15rem; color: var(--muted); max-width: 40rem; }
-  .cta { display: inline-block; margin-top: 1rem; padding: .7rem 1.2rem; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
-  section { padding: 2.5rem 0; }
-  h2 { font-size: 1.4rem; margin: 0 0 1.25rem; }
-  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .75rem; }
-  .steps li { border: 1px solid var(--line); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: .3rem; }
-  .steps span { color: var(--muted); font-size: .92rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-  footer { border-top: 1px solid var(--line); padding-top: 1.5rem; color: var(--muted); font-size: .9rem; }
-  footer a { color: inherit; }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('https://arthiccc.github.io/fonts/GeistMono-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Geist Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem;
+    line-height: 1.6;
+    background: #fff;
+    color: #000;
+  }
+  a { color: #000; text-decoration: underline; }
+  a:hover { background: #000; color: #fff; text-decoration: none; }
+  h1 { font-size: 1.25rem; font-weight: 400; }
+  h2 { font-size: 1rem; font-weight: 400; margin-top: 2rem; margin-bottom: 0.5rem; }
+  .dim { color: #666; }
+  #scramble .trail { color: #666; }
+  .links { margin-top: 1rem; }
+  .links a { text-decoration: none; margin-right: 1.5rem; }
+  ul { list-style: none; }
+  section { margin-bottom: 2rem; }
+  .projects li + li { margin-top: 1rem; }
 </style>
